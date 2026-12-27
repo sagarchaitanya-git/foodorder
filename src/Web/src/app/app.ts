@@ -9,7 +9,7 @@ interface CartLine { item:MenuItem; quantity:number; }
 @Component({ selector:'app-root', standalone:true, imports:[CommonModule, FormsModule], templateUrl:'./app.html', styleUrl:'./app.css' })
 export class App implements OnInit {
   // Local dev talks to dotnet run; deployed PWA talks to Render. Update the Render URL after first deploy.
-  private api = location.hostname === 'localhost' ? 'http://localhost:5000/api' : 'https://foodorder-api.onrender.com/api';
+  private api = location.hostname === 'localhost' ? 'http://localhost:5000/api' : 'foodorder-api-um2q.onrender.com';
   items = signal<MenuItem[]>([]);
   cart = signal<CartLine[]>([]);
   mode = signal<'restaurant'|'catering'>('restaurant');
