@@ -1,0 +1,9 @@
+services:
+  api:
+    build: ./src/Api
+    ports: ["5000:8080"]
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    volumes: ["foodorder-data:/app/data"]
+volumes:
+  foodorder-data:

@@ -1,0 +1,62 @@
+<main>
+  <h1>FoodOrder</h1>
+  <p class="sub">Restaurant ordering + catering</p>
+  <div class="tabs">
+    <button [class.active]="mode()==='restaurant'" (click)="mode.set('restaurant')">Restaurant</button>
+    <button [class.active]="mode()==='catering'" (click)="mode.set('catering')">Catering</button>
+  </div>
+  @if (mode()==='catering') {
+    <label>Event date/time <input type="datetime-local" [(ngModel)]="scheduledFor"></label>
+    <label>Guests <input type="number" min="1" [(ngModel)]="guestCount"></label>
+    <p class="hint">Minimum 24 hours lead time. Package price is per person.</p>
+  }
+  <section class="grid">
+    @for (item of visibleItems(); track item.id) {
+      <article class="card">
+        <h3>{{item.name}}</h3><p>{{item.description}}</p>
+        @if (item.dietaryTags) { <small>{{item.dietaryTags}}</small> }
+        @if (item.isCateringPackage) { <small>Min {{item.minGuests}} guests</small> }
+        <div class="row"><strong>${{item.price.toFixed(2)}}{{item.isCateringPackage?' / person':''}}</strong>
+        <button (click)="add(item)">Add</button></div>
+      </article>
+    }
+  </section>
+  <section class="cart">
+    <h2>Cart</h2>
+    @for (line of cart(); track line.item.id) {
+      <div class="row"><span>{{line.item.name}} x {{line.quantity}}</span>
+      <span>${{(line.item.price*line.quantity).toFixed(2)}} <button (click)="remove(line.item.id)">Remove</button></span></div>
+    }
+    <div class="row total"><span>Subtotal</span><span>${{total().toFixed(2)}}</span></div>
+    <label>Name <input [(ngModel)]="name"></label>
+    <label>Phone <input [(ngModel)]="phone"></label>
+    <label>Fulfilment <select [(ngModel)]="fulfilment"><option>Pickup</option><option>Delivery</option></select></label>
+    @if (fulfilment==='Delivery') { <label>Address <input [(ngModel)]="address"></label> }
+    <label>Notes <input [(ngModel)]="notes" placeholder="Dietary / setup instructions"></label>
+    <button class="primary" (click)="checkout()">{{mode()==='catering'?'Request catering quote':'Place order'}}</button>
+    @if (message()) { <p class="msg">{{message()}}</p> }
+  </section>
+  <section class="cart">
+    <h2>Admin</h2>
+    @if (!adminToken()) {
+      <label>Username <input [(ngModel)]="adminUser"></label>
+      <label>Password <input type="password" [(ngModel)]="adminPass" placeholder="dev default: admin123"></label>
+      <button class="primary" (click)="login()">Admin login</button>
+    } @else {
+      <button (click)="loadAdmin()">Refresh orders</button>
+      @for (o of adminOrders(); track o.id) {
+        <div class="row"><span><strong>{{o.orderNumber}}</strong> {{o.type}} — {{o.customerName}} ({{o.phone}}) ${{o.total.toFixed(2)}} [{{o.status}}]
+        @if (o.scheduledFor) { <br><small>{{o.scheduledFor}} · {{o.guestCount}} guests</small> }</span>
+        <span><select #st><option>Confirmed</option><option>Preparing</option><option>Ready</option><option>Completed</option><option>Cancelled</option></select>
+        <button (click)="setStatus(o.id, st.value)">Update</button></span></div>
+      }
+      <h3>Add menu item / catering package</h3>
+      <label>Name <input [(ngModel)]="newItem.name"></label>
+      <label>Description <input [(ngModel)]="newItem.description"></label>
+      <label>Price <input type="number" step="0.01" [(ngModel)]="newItem.price"></label>
+      <label><input type="checkbox" [(ngModel)]="newItem.isCateringPackage"> Catering package (per person)</label>
+      @if (newItem.isCateringPackage) { <label>Min guests <input type="number" [(ngModel)]="newItem.minGuests"></label> }
+      <button class="primary" (click)="addMenuItem()">Add item</button>
+    }
+  </section>
+</main>

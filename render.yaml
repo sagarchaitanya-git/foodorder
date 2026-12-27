@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: foodorder-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/Api/Dockerfile
+    dockerContext: ./src/Api
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL
+        sync: false   # paste Neon Postgres connection string in Render dashboard
+      - key: CORS_ORIGINS
+        sync: false   # e.g. https://foodorder.pages.dev
+      - key: Admin__Username
+        sync: false
+      - key: Admin__Password
+        sync: false
+      - key: Admin__SigningKey
+        sync: false   # long random string
