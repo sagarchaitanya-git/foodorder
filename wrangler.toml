@@ -1,0 +1,6 @@
+name = "foodorder"
+compatibility_date = "2026-12-27"
+
+[assets]
+directory = "src/Web/dist/web/browser"
+not_found_handling = "single-page-application"
