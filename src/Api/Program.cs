@@ -7,6 +7,13 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 // Local: SQLite file. Production (Render+Neon): set DATABASE_URL to the Neon Postgres connection string.
 var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+// Neon gives a postgresql:// URI; Npgsql needs Host=...;Username=... format. Convert automatically.
+if (!string.IsNullOrWhiteSpace(databaseUrl) && databaseUrl.StartsWith("postgres"))
+{
+    var uri = new Uri(databaseUrl);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    databaseUrl = $"Host={uri.Host};Port={(uri.Port > 0 ? uri.Port : 5432)};Database={uri.AbsolutePath.TrimStart('/')};Username={Uri.UnescapeDataString(userInfo[0])};Password={Uri.UnescapeDataString(userInfo[1])};SSL Mode=Require;Trust Server Certificate=true";
+}
 builder.Services.AddDbContext<AppDbContext>(o =>
 {
     if (!string.IsNullOrWhiteSpace(databaseUrl)) o.UseNpgsql(databaseUrl);
